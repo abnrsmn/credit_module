@@ -1,0 +1,26 @@
+<form class="card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <h2>Loan application</h2>
+
+  <div class="grid">
+    @for (field of fields; track field.key) {
+      <label>
+        <span>{{ field.label }}</span>
+        <input type="number" [formControlName]="field.key" [min]="field.min" [max]="field.max" />
+        @if (form.controls[field.key].invalid && form.controls[field.key].touched) {
+          <small>Enter a valid number from {{ field.min }} to {{ field.max }}</small>
+        }
+      </label>
+    }
+  </div>
+
+  <button type="submit" [disabled]="sending()">
+    {{ sending() ? 'Checking...' : 'Check application' }}
+  </button>
+
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  }
+    @if (result(); as r) {
+    <app-result-card [result]="r" />
+    }
+</form>

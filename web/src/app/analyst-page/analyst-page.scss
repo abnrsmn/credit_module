@@ -1,0 +1,21 @@
+article { margin-top: 12px; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+input {
+  flex: 1;
+  min-width: 180px;
+  font: inherit;
+  padding: 8px 10px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.danger { background: var(--decline); }
+
+.approve { color: var(--approve); }
+
+.decline,
+.error { color: var(--decline); }

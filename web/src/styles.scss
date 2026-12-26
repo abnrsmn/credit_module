@@ -1,0 +1,54 @@
+/* Change colors here; every page uses these variables. */
+:root {
+  color-scheme: light;
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --text: #172033;
+  --muted: #5d667a;
+  --border: #dde1ea;
+  --primary: #2457d6;
+  --on-primary: #ffffff;
+  --approve: #157347;
+  --review: #9a6700;
+  --decline: #b42318;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0f131c;
+  --surface: #181e2a;
+  --text: #e8ebf2;
+  --muted: #9aa3b5;
+  --border: #2c3444;
+  --primary: #7aa2ff;
+  --on-primary: #0f131c;
+  --approve: #4cc38a;
+  --review: #e2b33c;
+  --decline: #ff7b72;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+}
+
+button {
+  font: inherit;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--on-primary);
+  cursor: pointer;
+}

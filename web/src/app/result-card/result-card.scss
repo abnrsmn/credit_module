@@ -1,0 +1,39 @@
+:host { display: block; margin-top: 16px; }
+
+/* One variable per decision; border, title and grade follow it. */
+.approve { --tone: var(--approve); }
+.review { --tone: var(--review); }
+.decline { --tone: var(--decline); }
+
+section { border-top: 6px solid var(--tone); }
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+h2 { margin: 0; color: var(--tone); }
+
+p, dt, small { color: var(--muted); }
+
+.grade {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--tone);
+  border: 2px solid var(--tone);
+  border-radius: 12px;
+  padding: 4px 18px;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+}
+
+dd { margin: 4px 0 0; font-size: 1.25rem; font-weight: 600; }
+
+table { width: 100%; margin: 8px 0; }
+
+td:last-child { text-align: right; }

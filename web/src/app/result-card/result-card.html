@@ -1,0 +1,42 @@
+@let r = result();
+<section class="card" [class]="r.decision" role="status">
+  <header>
+    <div>
+      <h2>{{ headline() }}</h2>
+      <p>Application {{ r.id }}</p>
+    </div>
+    <span class="grade" aria-label="Grade">{{ r.grade }}</span>
+  </header>
+
+  <dl>
+    <div>
+      <dt>Monthly installment</dt>
+      <dd>{{ r.installment | currency: 'PHP' : 'symbol-narrow' }}</dd>
+    </div>
+    <div>
+      <dt>Debt to income</dt>
+      <dd>{{ r.debt_to_income | percent: '1.1-1' }}</dd>
+    </div>
+    <div>
+      <dt>Chance of default</dt>
+      <dd>{{ r.pd | percent: '1.1-1' }}</dd>
+    </div>
+    <div>
+      <dt>Expected loss</dt>
+      <dd>{{ r.expected_loss | currency: 'PHP' : 'symbol-narrow' }}</dd>
+    </div>
+  </dl>
+
+  <details>
+    <summary>Score breakdown</summary>
+    <table>
+      @for (term of r.terms; track term.name) {
+        <tr>
+          <td>{{ term.name }}</td>
+          <td>{{ term.value | number: '1.2-2' }}</td>
+        </tr>
+      }
+    </table>
+    <small>A lower total means lower risk.</small>
+  </details>
+</section>

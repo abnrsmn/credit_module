@@ -1,0 +1,15 @@
+<header>
+  <h1>Credit Risk Practice</h1>
+  <button type="button" (click)="theme.toggle()">
+    {{ theme.theme() === 'light' ? 'Dark mode' : 'Light mode' }}
+  </button>
+</header>
+
+<nav>
+  <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Apply</a>
+  <a routerLink="/analyst" routerLinkActive="active">Analyst</a>
+</nav>
+
+<main>
+  <router-outlet />
+</main>

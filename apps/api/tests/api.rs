@@ -1,0 +1,101 @@
+use std::sync::Arc;
+
+use api::{AppState, parse_tokens, router};
+use axum::{
+    Router,
+    body::Body,
+    http::{Request, StatusCode},
+};
+use http_body_util::BodyExt;
+use serde_json::{Value, json};
+use storage::Store;
+use tower::ServiceExt;
+
+const TOKEN: &str = "test-token-for-ana-123";
+
+async fn app(schema: &str) -> Router {
+    let base = std::env::var("TEST_DATABASE_URL").expect("set TEST_DATABASE_URL");
+    let pool = sqlx::PgPool::connect(&base).await.unwrap();
+    let reset = format!("DROP SCHEMA IF EXISTS {schema} CASCADE; CREATE SCHEMA {schema}");
+    sqlx::raw_sql(sqlx::AssertSqlSafe(reset))
+        .execute(&pool)
+        .await
+        .unwrap();
+    let url = format!("{base}?options=-csearch_path%3D{schema}");
+    router(AppState {
+        store: Store::open(&url).await.unwrap(),
+        analysts: Arc::new(parse_tokens(&format!("ana:{TOKEN}")).unwrap()),
+    })
+}
+
+/// Sends one request without opening a network port.
+async fn send(
+    app: &Router,
+    method: &str,
+    path: &str,
+    token: Option<&str>,
+    body: Option<Value>,
+) -> (StatusCode, Value) {
+    let mut request = Request::builder().method(method).uri(path);
+    if let Some(token) = token {
+        request = request.header("authorization", format!("Bearer {token}"));
+    }
+    let request = match body {
+        Some(json) => request
+            .header("content-type", "application/json")
+            .body(Body::from(json.to_string())),
+        None => request.body(Body::empty()),
+    };
+    let response = app.clone().oneshot(request.unwrap()).await.unwrap();
+    let status = response.status();
+    let bytes = response.into_body().collect().await.unwrap().to_bytes();
+    (status, serde_json::from_slice(&bytes).unwrap_or(Value::Null))
+}
+
+fn application(existing_debt: f64) -> Value {
+    json!({
+        "monthly_income": 60000, "existing_monthly_debt": existing_debt,
+        "utilization": 0.6, "late_payments_12m": 0, "years_employed": 5,
+        "principal": 100000, "term_months": 12, "annual_rate": 0.18, "collateral": 0
+    })
+}
+
+#[tokio::test]
+async fn creates_and_rejects_applications() {
+    let app = app("t_api_create").await;
+    let good = Some(application(5000.0));
+    let (status, body) = send(&app, "POST", "/applications", None, good).await;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(body["id"], 1);
+
+    let mut bad = application(5000.0);
+    bad["term_months"] = json!(0);
+    let (status, _) = send(&app, "POST", "/applications", None, Some(bad)).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+}
+
+#[tokio::test]
+async fn analyst_routes_need_a_valid_token() {
+    let app = app("t_api_auth").await;
+    for token in [None, Some("wrong-token-000000")] {
+        let (status, _) = send(&app, "GET", "/applications", token, None).await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+    }
+}
+
+#[tokio::test]
+async fn analyst_reviews_once() {
+    let app = app("t_api_review").await;
+    let pending = Some(application(15000.0));
+    send(&app, "POST", "/applications", None, pending).await;
+
+    let review = json!({"outcome": "approve", "reason": "stable employer"});
+    let path = "/applications/1/review";
+    let (status, _) = send(&app, "POST", path, Some(TOKEN), Some(review.clone())).await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    let (status, _) = send(&app, "POST", path, Some(TOKEN), Some(review)).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+
+    let (_, rows) = send(&app, "GET", "/applications", Some(TOKEN), None).await;
+    assert_eq!(rows[0]["decided_by"], "ana");
+}

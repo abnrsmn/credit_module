@@ -1,14 +1,19 @@
-use axum::{Router, routing::get};
+use std::sync::Arc;
+
+use api::{AppState, parse_tokens, router};
+use storage::Store;
 
 #[tokio::main]
 async fn main() -> std::io::Result<()> {
-    let app = Router::new().route("/health", get(health));
+    let url = std::env::var("DATABASE_URL").expect("set DATABASE_URL");
+    let tokens = std::env::var("ANALYST_TOKENS").expect("set ANALYST_TOKENS");
+    let state = AppState {
+        store: Store::open(&url).await.expect("cannot open the database"),
+        analysts: Arc::new(parse_tokens(&tokens).expect("bad ANALYST_TOKENS")),
+    };
 
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:8080").await?;
-    println!("Listening on http://127.0.0.1:8080");
-    axum::serve(listener, app).await
-}
-
-async fn health() -> &'static str {
-    "ok"
+    let address = std::env::var("BIND_ADDR").unwrap_or_else(|_| "127.0.0.1:8080".into());
+    let listener = tokio::net::TcpListener::bind(&address).await?;
+    println!("Listening on http://{address}");
+    axum::serve(listener, router(state)).await
 }

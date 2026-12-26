@@ -42,6 +42,8 @@ pub struct Created {
     expected_loss: f64,
     grade: char,
     decision: String,
+    debt_to_income: f64,
+    terms: Vec<ScoreTerm>,
 }
 
 impl Created {
@@ -53,6 +55,12 @@ impl Created {
             expected_loss: a.expected_loss,
             grade: a.grade,
             decision: format!("{:?}", a.decision).to_lowercase(),
+            debt_to_income: a.debt_to_income,
+            terms: a
+                .terms
+                .iter()
+                .map(|&(name, value)| ScoreTerm { name, value })
+                .collect(),
         }
     }
 }
@@ -93,4 +101,10 @@ pub enum Outcome {
 pub struct Review {
     pub outcome: Outcome,
     pub reason: String,
+}
+
+#[derive(Serialize)]
+pub struct ScoreTerm {
+    name: &'static str,
+    value: f64,
 }

@@ -1,0 +1,9 @@
+[package]
+name = "cli"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+risk_core.workspace = true
+storage.workspace = true
+tokio = { version = "1.55.0", features = ["macros", "rt-multi-thread"] }

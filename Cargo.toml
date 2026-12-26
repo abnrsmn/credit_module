@@ -1,0 +1,7 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "apps/*"]
+
+[workspace.dependencies]
+risk_core = { path = "crates/risk_core" }
+storage = { path = "crates/storage" }

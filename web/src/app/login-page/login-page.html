@@ -1,0 +1,15 @@
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+<form class="card actions" (submit)="$event.preventDefault(); signIn(email.value, password.value)">
+  <input #email type="email" placeholder="Email" aria-label="Email" autocomplete="username" />
+  <input
+    #password
+    type="password"
+    placeholder="Password"
+    aria-label="Password"
+    autocomplete="current-password"
+  />
+  <button type="submit">Sign in</button>
+</form>

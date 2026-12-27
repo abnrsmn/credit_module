@@ -2,22 +2,18 @@ mod auth;
 mod dto;
 mod handlers;
 
-use std::collections::HashMap;
-use std::sync::Arc;
-
 use axum::{
     Router,
     routing::{get, post},
 };
 use storage::Store;
 
-pub use auth::parse_tokens;
+pub use auth::Identity;
 
 #[derive(Clone)]
 pub struct AppState {
     pub store: Store,
-    /// token -> analyst name
-    pub analysts: Arc<HashMap<String, String>>,
+    pub identity: Identity,
 }
 
 pub fn router(state: AppState) -> Router {

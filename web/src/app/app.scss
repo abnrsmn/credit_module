@@ -18,3 +18,9 @@ h1 { font-size: 1.5rem; }
 nav { display: flex; gap: 16px; margin-bottom: 16px; }
 nav a { color: var(--muted); text-decoration: none; }
 nav a.active { color: var(--primary); font-weight: 600; }
+
+nav button {
+  padding: 0;
+  background: none;
+  color: var(--muted);
+}

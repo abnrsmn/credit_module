@@ -1,7 +1,9 @@
 import { CurrencyPipe, PercentPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { ApplicationRow, ApplicationsService } from '../applications.service';
+import { AuthService } from '../auth.service';
 
 @Component({
   selector: 'app-analyst-page',
@@ -11,20 +13,19 @@ import { ApplicationRow, ApplicationsService } from '../applications.service';
 })
 export class AnalystPage {
   private readonly api = inject(ApplicationsService);
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
 
-  // Kept in memory only: reloading the page signs you out.
-  private token = '';
   protected readonly rows = signal<ApplicationRow[] | null>(null);
   protected readonly error = signal('');
 
-  signIn(token: string): void {
-    this.token = token.trim();
+  constructor() {
     this.load();
   }
 
   load(): void {
     this.error.set('');
-    this.api.list(this.token).subscribe({
+    this.api.list(this.token()).subscribe({
       next: (rows) => this.rows.set(rows),
       error: (e: HttpErrorResponse) => this.fail(e),
     });
@@ -35,21 +36,28 @@ export class AnalystPage {
       this.error.set(`Type a reason for application ${id}`);
       return;
     }
-    this.api.review(this.token, id, outcome, reason).subscribe({
+    this.api.review(this.token(), id, outcome, reason).subscribe({
       next: () => this.load(),
       error: (e: HttpErrorResponse) => this.fail(e),
     });
   }
 
+  private token(): string {
+    return this.auth.session()?.token ?? '';
+  }
+
   private fail(e: HttpErrorResponse): void {
     if (e.status === 401) {
-      this.rows.set(null);
-      this.error.set('Wrong token');
+      // The session expired or was ended.
+      this.auth.logout();
+      this.router.navigateByUrl('/login');
+    } else if (e.status === 403) {
+      this.error.set('Your account is not an analyst');
     } else if (e.status === 409) {
       this.load();
       this.error.set('Someone already decided that application');
     } else {
-      this.error.set('Request failed. Is the API running?');
+      this.error.set('Request failed. Are the API and identity running?');
     }
   }
 }

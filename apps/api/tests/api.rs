@@ -1,19 +1,38 @@
-use std::sync::Arc;
-
-use api::{AppState, parse_tokens, router};
+use api::{AppState, Identity, router};
 use axum::{
-    Router,
+    Json, Router,
     body::Body,
-    http::{Request, StatusCode},
+    http::{HeaderMap, Request, StatusCode},
+    routing::get,
 };
 use http_body_util::BodyExt;
 use serde_json::{Value, json};
 use storage::Store;
 use tower::ServiceExt;
 
-const TOKEN: &str = "test-token-for-ana-123";
+const TOKEN: &str = "analyst-token";
+
+/// A stand-in for the identity service with two fixed tokens.
+async fn fake_identity() -> String {
+    async fn me(headers: HeaderMap) -> Result<Json<Value>, StatusCode> {
+        match headers.get("authorization").and_then(|v| v.to_str().ok()) {
+            Some("Bearer analyst-token") => Ok(Json(json!({"id": 7, "role": "analyst"}))),
+            Some("Bearer applicant-token") => Ok(Json(json!({"id": 8, "role": "applicant"}))),
+            _ => Err(StatusCode::UNAUTHORIZED),
+        }
+    }
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}", listener.local_addr().unwrap());
+    let app = Router::new().route("/me", get(me));
+    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    url
+}
 
 async fn app(schema: &str) -> Router {
+    app_with(schema, &fake_identity().await).await
+}
+
+async fn app_with(schema: &str, identity_url: &str) -> Router {
     let base = std::env::var("TEST_DATABASE_URL").expect("set TEST_DATABASE_URL");
     let pool = sqlx::PgPool::connect(&base).await.unwrap();
     let reset = format!("DROP SCHEMA IF EXISTS {schema} CASCADE; CREATE SCHEMA {schema}");
@@ -24,10 +43,9 @@ async fn app(schema: &str) -> Router {
     let url = format!("{base}?options=-csearch_path%3D{schema}");
     router(AppState {
         store: Store::open(&url).await.unwrap(),
-        analysts: Arc::new(parse_tokens(&format!("ana:{TOKEN}")).unwrap()),
+        identity: Identity::new(identity_url).unwrap(),
     })
 }
-
 /// Sends one request without opening a network port.
 async fn send(
     app: &Router,
@@ -97,5 +115,21 @@ async fn analyst_reviews_once() {
     assert_eq!(status, StatusCode::CONFLICT);
 
     let (_, rows) = send(&app, "GET", "/applications", Some(TOKEN), None).await;
-    assert_eq!(rows[0]["decided_by"], "ana");
+    assert_eq!(rows[0]["decided_by"], "user-7");
+}
+
+#[tokio::test]
+async fn only_analysts_get_in() {
+    let app = app("t_api_role").await;
+    let token = Some("applicant-token");
+    let (status, _) = send(&app, "GET", "/applications", token, None).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+}
+
+#[tokio::test]
+async fn closed_when_identity_is_down() {
+    // Nothing listens on port 1.
+    let app = app_with("t_api_down", "http://127.0.0.1:1").await;
+    let (status, _) = send(&app, "GET", "/applications", Some(TOKEN), None).await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
 }

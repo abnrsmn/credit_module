@@ -1,9 +1,12 @@
 import { Routes } from '@angular/router';
 import { AnalystPage } from './analyst-page/analyst-page';
 import { ApplicationForm } from './application-form/application-form';
+import { signedIn } from './auth.guard';
+import { LoginPage } from './login-page/login-page';
 
 export const routes: Routes = [
   { path: '', component: ApplicationForm },
-  { path: 'analyst', component: AnalystPage },
+  { path: 'login', component: LoginPage },
+  { path: 'analyst', component: AnalystPage, canActivate: [signedIn] },
   { path: '**', redirectTo: '' },
 ];

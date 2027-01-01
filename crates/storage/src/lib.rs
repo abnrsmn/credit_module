@@ -1,13 +1,18 @@
 use risk_core::{Assessment, Borrower, Decision, LoanRequest, MODEL_VERSION};
 use sqlx::Row;
 use sqlx::postgres::{PgPool, PgPoolOptions};
+mod loans;
 
+pub use loan_core::Installment;
 #[derive(Debug)]
 pub enum StoreError {
     Database(sqlx::Error),
     NotFound,
     NotPendingReview,
     MissingReviewerOrReason,
+    NotApproved,
+    AlreadyReleased,
+    BadLoan,
 }
 
 // Lets `?` turn a database error into a StoreError.

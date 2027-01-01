@@ -4,9 +4,12 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+chrono = { version = "0.4.46", default-features = false }
+loan_core = { version = "0.1.0", path = "../loan_core" }
 risk_core.workspace = true
-sqlx = { version = "0.9.1", features = ["runtime-tokio", "postgres"] }
+sqlx = { version = "0.9.1", features = ["runtime-tokio", "postgres", "chrono"] }
 
 [dev-dependencies]
+chrono = { version = "0.4.46", default-features = false }
 sqlx = { version = "0.9.1", features = ["runtime-tokio", "postgres"] }
 tokio = { version = "1.55.0", features = ["macros", "rt-multi-thread"] }

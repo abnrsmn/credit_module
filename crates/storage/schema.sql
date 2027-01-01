@@ -33,3 +33,21 @@ CREATE TABLE IF NOT EXISTS decisions (
     reason                  TEXT NOT NULL,
     decided_at              TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- One loan per application, so an approval cannot be released twice.
+CREATE TABLE IF NOT EXISTS loans (
+    id                      BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    application_id          BIGINT NOT NULL UNIQUE REFERENCES applications(id),
+    released_on             DATE   NOT NULL,
+    released_by             TEXT   NOT NULL,
+    created_at              TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS installments (
+    loan_id                 BIGINT NOT NULL REFERENCES loans(id),
+    number                  BIGINT NOT NULL,
+    due_date                DATE   NOT NULL,
+    principal               BIGINT NOT NULL,
+    interest                BIGINT NOT NULL,
+    PRIMARY KEY (loan_id, number)
+);

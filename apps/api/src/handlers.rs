@@ -17,6 +17,9 @@ fn to_api_error(error: StoreError) -> ApiError {
         StoreError::NotFound => (StatusCode::NOT_FOUND, "no such application"),
         StoreError::NotPendingReview => (StatusCode::CONFLICT, "already decided"),
         StoreError::MissingReviewerOrReason => (StatusCode::BAD_REQUEST, "reason is required"),
+        StoreError::NotApproved => (StatusCode::CONFLICT, "application is not approved"),
+        StoreError::AlreadyReleased => (StatusCode::CONFLICT, "loan already released"),
+        StoreError::BadLoan => (StatusCode::UNPROCESSABLE_ENTITY, "cannot schedule this loan"),
         StoreError::Database(error) => {
             eprintln!("database error: {error}");
             (StatusCode::INTERNAL_SERVER_ERROR, "internal error")

@@ -1,0 +1,8 @@
+[package]
+name = "loan_core"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+chrono = { version = "0.4.46", default-features = false }
+risk_core = { version = "0.1.0", path = "../risk_core" }

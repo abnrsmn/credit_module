@@ -1,0 +1,40 @@
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@if (row().released) {
+  <button type="button" (click)="toggle()">
+    {{ schedule() ? 'Hide schedule' : 'Show schedule' }}
+  </button>
+} @else {
+  <button type="button" [disabled]="busy()" (click)="release()">Release loan</button>
+}
+
+@if (schedule(); as rows) {
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Due</th>
+          <th>Payment</th>
+          <th>Principal</th>
+          <th>Interest</th>
+          <th>Balance</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of rows; track item.number) {
+          <tr>
+            <td>{{ item.number }}</td>
+            <td>{{ item.due_date | date: 'mediumDate' }}</td>
+            <td>{{ item.payment | currency: 'PHP' : 'symbol-narrow' }}</td>
+            <td>{{ item.principal | currency: 'PHP' : 'symbol-narrow' }}</td>
+            <td>{{ item.interest | currency: 'PHP' : 'symbol-narrow' }}</td>
+            <td>{{ item.balance | currency: 'PHP' : 'symbol-narrow' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

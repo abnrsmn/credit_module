@@ -31,6 +31,7 @@ export interface ApplicationRow {
   pd: number;
   outcome: 'approve' | 'decline' | null;
   decided_by: string | null;
+  released: boolean;
 }
 @Injectable({ providedIn: 'root' })
 export class ApplicationsService {
@@ -50,7 +51,27 @@ export class ApplicationsService {
       { headers: bearer(token) },
     );
   }
+  release(token: string, id: number) {
+    return this.http.post<{ loan_id: number }>(`/api/applications/${id}/release`, null, {
+      headers: bearer(token),
+    });
+  }
+
+  schedule(token: string, id: number) {
+    return this.http.get<ScheduleRow[]>(`/api/applications/${id}/schedule`, {
+      headers: bearer(token),
+    });
+  }
 }
 function bearer(token: string) {
   return new HttpHeaders({ Authorization: `Bearer ${token}` });
+}
+
+export interface ScheduleRow {
+  number: number;
+  due_date: string;
+  payment: number;
+  principal: number;
+  interest: number;
+  balance: number;
 }

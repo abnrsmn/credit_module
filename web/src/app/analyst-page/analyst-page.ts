@@ -4,10 +4,11 @@ import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApplicationRow, ApplicationsService } from '../applications.service';
 import { AuthService } from '../auth.service';
+import { LoanPanel } from '../loan-panel/loan-panel';
 
 @Component({
   selector: 'app-analyst-page',
-  imports: [CurrencyPipe, PercentPipe],
+  imports: [CurrencyPipe, PercentPipe, LoanPanel],
   templateUrl: './analyst-page.html',
   styleUrl: './analyst-page.scss',
 })

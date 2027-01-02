@@ -16,6 +16,9 @@
 
       @if (row.outcome) {
         <p [class]="row.outcome">{{ row.outcome }} by {{ row.decided_by }}</p>
+        @if (row.outcome === 'approve') {
+          <app-loan-panel [row]="row" (released)="load()" />
+        }
       } @else {
         <div class="actions">
           <input #reason placeholder="Reason" [attr.aria-label]="'Reason for ' + row.id" />

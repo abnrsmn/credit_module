@@ -38,3 +38,7 @@
     </table>
   </div>
 }
+
+@if (row().released) {
+  <app-payment-panel [applicationId]="row().id" />
+}

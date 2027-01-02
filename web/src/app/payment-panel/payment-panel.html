@@ -1,0 +1,33 @@
+<button type="button" (click)="toggle()">
+  {{ history() ? 'Hide payments' : 'Payments' }}
+</button>
+
+@if (error()) {
+  <p class="error" role="alert">{{ error() }}</p>
+}
+
+@if (history(); as h) {
+  <p>
+    Outstanding: <strong>{{ h.outstanding | currency: 'PHP' : 'symbol-narrow' }}</strong>
+  </p>
+
+  @if (h.outstanding > 0) {
+    <form #form (submit)="$event.preventDefault(); pay(form, amount.value, reference.value)">
+      <input #amount type="number" step="0.01" min="0.01" placeholder="Amount" aria-label="Amount" />
+      <input #reference placeholder="Receipt number" aria-label="Receipt number" />
+      <button type="submit" [disabled]="busy()">Record payment</button>
+    </form>
+  }
+
+  <ul>
+    @for (p of h.payments; track p.reference) {
+      <li>
+        {{ p.reference }}: {{ p.amount | currency: 'PHP' : 'symbol-narrow' }} (interest
+        {{ p.interest | currency: 'PHP' : 'symbol-narrow' }}, principal
+        {{ p.principal | currency: 'PHP' : 'symbol-narrow' }}) by {{ p.received_by }}
+      </li>
+    } @empty {
+      <li>No payments yet.</li>
+    }
+  </ul>
+}

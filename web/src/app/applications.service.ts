@@ -37,6 +37,17 @@ export interface TrialBalance {
   accounts: { account: string; balance: number }[];
   balanced: boolean;
 }
+export interface PaymentHistory {
+  outstanding: number;
+  payments: {
+    reference: string;
+    amount: number;
+    interest: number;
+    principal: number;
+    received_by: string;
+  }[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class ApplicationsService {
   private readonly http = inject(HttpClient);
@@ -68,6 +79,19 @@ export class ApplicationsService {
   }
   accounts(token: string) {
     return this.http.get<TrialBalance>('/api/accounts', { headers: bearer(token) });
+  }
+  payments(token: string, id: number) {
+    return this.http.get<PaymentHistory>(`/api/applications/${id}/payments`, {
+      headers: bearer(token),
+    });
+  }
+
+  pay(token: string, id: number, amount: number, reference: string) {
+    return this.http.post<void>(
+      `/api/applications/${id}/payments`,
+      { amount, reference },
+      { headers: bearer(token) },
+    );
   }
 }
 function bearer(token: string) {

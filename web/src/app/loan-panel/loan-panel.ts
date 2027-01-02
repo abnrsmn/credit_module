@@ -4,11 +4,12 @@ import { Component, inject, input, output, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ApplicationRow, ApplicationsService, ScheduleRow } from '../applications.service';
 import { AuthService } from '../auth.service';
+import { PaymentPanel } from '../payment-panel/payment-panel';
 
 /** Release button and repayment schedule for one approved application. */
 @Component({
   selector: 'app-loan-panel',
-  imports: [CurrencyPipe, DatePipe],
+  imports: [CurrencyPipe, DatePipe, PaymentPanel],
   templateUrl: './loan-panel.html',
   styleUrl: './loan-panel.scss',
 })

@@ -166,3 +166,30 @@ async fn approved_loan_is_released_with_a_schedule() {
     assert_eq!(rows[0]["payment"], 9168.0);
     assert_eq!(rows[11]["balance"], 0.0);
 }
+
+#[tokio::test]
+async fn analysts_see_a_balanced_ledger() {
+    let app = app("t_api_ledger").await;
+    let pending = Some(application(15000.0));
+    send(&app, "POST", "/applications", None, pending).await;
+    let review = json!({"outcome": "approve", "reason": "stable employer"});
+    let path = "/applications/1/review";
+    send(&app, "POST", path, Some(TOKEN), Some(review)).await;
+    let release = "/applications/1/release";
+    send(&app, "POST", release, Some(TOKEN), None).await;
+
+    let applicant = Some("applicant-token");
+    let (status, _) = send(&app, "GET", "/accounts", applicant, None).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+
+    let (status, body) = send(&app, "GET", "/accounts", Some(TOKEN), None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["balanced"], true);
+    assert_eq!(
+        body["accounts"],
+        json!([
+            {"account": "cash", "balance": -100000.0},
+            {"account": "loans_receivable", "balance": 100000.0}
+        ])
+    );
+}

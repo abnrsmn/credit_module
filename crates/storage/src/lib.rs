@@ -5,8 +5,7 @@ mod loans;
 mod ledger;
 mod payments;
 
-pub use payments::Receipt;
-
+pub use payments::{History, PaymentRow, Receipt};
 pub use loan_core::Installment;
 #[derive(Debug)]
 pub enum StoreError {

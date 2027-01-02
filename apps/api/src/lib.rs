@@ -3,6 +3,7 @@ mod dto;
 mod handlers;
 mod loans;
 mod ledger;
+mod payments;
 
 use axum::{
     Router,
@@ -29,5 +30,9 @@ pub fn router(state: AppState) -> Router {
         .route("/applications/{id}/release", post(loans::release))
         .route("/applications/{id}/schedule", get(loans::schedule))
         .route("/accounts", get(ledger::trial_balance))
+        .route(
+            "/applications/{id}/payments",
+            get(payments::history).post(payments::pay),
+        )
         .with_state(state)
 }

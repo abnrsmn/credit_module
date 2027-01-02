@@ -1,5 +1,5 @@
 use loan_core::allocate;
-
+use sqlx::Row;
 use crate::ledger::post;
 use crate::{Store, StoreError};
 
@@ -81,6 +81,57 @@ impl Store {
             payment_id,
             interest,
             principal,
+        })
+    }
+}
+
+#[derive(Debug)]
+pub struct PaymentRow {
+    pub reference: String,
+    pub interest: i64,
+    pub principal: i64,
+    pub received_by: String,
+}
+
+/// A loan's payments, oldest first, and what is still owed, in centavos.
+#[derive(Debug)]
+pub struct History {
+    pub outstanding: i64,
+    pub payments: Vec<PaymentRow>,
+}
+
+impl Store {
+    pub async fn history(&self, application_id: i64) -> Result<History, StoreError> {
+        // Fails with NotFound when no loan was released.
+        let scheduled: i64 = self
+            .installments(application_id)
+            .await?
+            .iter()
+            .map(|item| item.payment())
+            .sum();
+        let rows = sqlx::query(
+            "SELECT p.reference, p.interest, p.principal, p.received_by
+             FROM payments p
+             JOIN loans l ON l.id = p.loan_id
+             WHERE l.application_id = $1
+             ORDER BY p.id",
+        )
+        .bind(application_id)
+        .fetch_all(&self.pool)
+        .await?;
+        let payments: Vec<PaymentRow> = rows
+            .iter()
+            .map(|r| PaymentRow {
+                reference: r.get("reference"),
+                interest: r.get("interest"),
+                principal: r.get("principal"),
+                received_by: r.get("received_by"),
+            })
+            .collect();
+        let paid: i64 = payments.iter().map(|p| p.interest + p.principal).sum();
+        Ok(History {
+            outstanding: scheduled - paid,
+            payments,
         })
     }
 }

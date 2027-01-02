@@ -193,3 +193,38 @@ async fn analysts_see_a_balanced_ledger() {
         ])
     );
 }
+#[tokio::test]
+async fn analysts_record_payments() {
+    let app = app("t_api_pay").await;
+    let pending = Some(application(15000.0));
+    send(&app, "POST", "/applications", None, pending).await;
+    let review = json!({"outcome": "approve", "reason": "stable employer"});
+    let path = "/applications/1/review";
+    send(&app, "POST", path, Some(TOKEN), Some(review)).await;
+
+    let payments = "/applications/1/payments";
+    let body = json!({"amount": 9168.0, "reference": "OR-1"});
+    let (status, _) = send(&app, "POST", payments, Some(TOKEN), Some(body.clone())).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    let release = "/applications/1/release";
+    send(&app, "POST", release, Some(TOKEN), None).await;
+
+    let applicant = Some("applicant-token");
+    let (status, _) = send(&app, "POST", payments, applicant, Some(body.clone())).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    let (status, receipt) = send(&app, "POST", payments, Some(TOKEN), Some(body.clone())).await;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(receipt["interest"], 1500.0);
+    assert_eq!(receipt["principal"], 7668.0);
+    let (status, _) = send(&app, "POST", payments, Some(TOKEN), Some(body)).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    let odd = json!({"amount": 10.005, "reference": "OR-2"});
+    let (status, _) = send(&app, "POST", payments, Some(TOKEN), Some(odd)).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+
+    let (status, history) = send(&app, "GET", payments, Some(TOKEN), None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(history["payments"].as_array().unwrap().len(), 1);
+    assert_eq!(history["payments"][0]["received_by"], "user-7");
+    assert_eq!(history["outstanding"], 100847.99);
+}

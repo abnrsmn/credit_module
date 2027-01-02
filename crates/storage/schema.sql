@@ -81,3 +81,19 @@ CREATE OR REPLACE TRIGGER journal_entries_append_only
 CREATE OR REPLACE TRIGGER journal_lines_append_only
     BEFORE UPDATE OR DELETE OR TRUNCATE ON journal_lines
     FOR EACH STATEMENT EXECUTE FUNCTION journal_is_append_only();
+
+CREATE TABLE IF NOT EXISTS payments (
+    id                      BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    loan_id                 BIGINT NOT NULL REFERENCES loans(id),
+    -- The receipt or bank reference. Unique, so one payment cannot be posted twice.
+    reference               TEXT   NOT NULL UNIQUE,
+    interest                BIGINT NOT NULL CHECK (interest >= 0),
+    principal               BIGINT NOT NULL CHECK (principal >= 0),
+    received_by             TEXT   NOT NULL,
+    received_at             TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CHECK (interest + principal > 0)
+);
+
+CREATE OR REPLACE TRIGGER payments_append_only
+    BEFORE UPDATE OR DELETE OR TRUNCATE ON payments
+    FOR EACH STATEMENT EXECUTE FUNCTION journal_is_append_only();

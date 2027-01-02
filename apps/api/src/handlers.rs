@@ -20,6 +20,8 @@ pub(crate) fn to_api_error(error: StoreError) -> ApiError {
         StoreError::NotApproved => (StatusCode::CONFLICT, "application is not approved"),
         StoreError::AlreadyReleased => (StatusCode::CONFLICT, "loan already released"),
         StoreError::BadLoan => (StatusCode::UNPROCESSABLE_ENTITY, "cannot schedule this loan"),
+        StoreError::InvalidPayment => (StatusCode::UNPROCESSABLE_ENTITY, "payment not accepted"),
+        StoreError::DuplicatePayment => (StatusCode::CONFLICT, "reference already used"),
         StoreError::Database(error) => {
             eprintln!("database error: {error}");
             (StatusCode::INTERNAL_SERVER_ERROR, "internal error")

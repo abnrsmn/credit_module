@@ -3,6 +3,10 @@ use sqlx::Row;
 use sqlx::postgres::{PgPool, PgPoolOptions};
 mod loans;
 mod ledger;
+mod payments;
+
+pub use payments::Receipt;
+
 pub use loan_core::Installment;
 #[derive(Debug)]
 pub enum StoreError {
@@ -13,6 +17,8 @@ pub enum StoreError {
     NotApproved,
     AlreadyReleased,
     BadLoan,
+    InvalidPayment,
+    DuplicatePayment,
 }
 
 // Lets `?` turn a database error into a StoreError.

@@ -81,3 +81,21 @@ async fn only_approved_applications_are_released() {
     let none = store.installments(id).await;
     assert!(matches!(none, Err(StoreError::NotFound)));
 }
+#[tokio::test]
+async fn release_is_posted_to_the_ledger_once() {
+    let store = store("t_ledger").await;
+    let id = approved(&store).await;
+    assert!(store.balances().await.unwrap().is_empty());
+
+    store.release(id, today(), "ana").await.unwrap();
+    // The refused second release must not post again.
+    assert!(store.release(id, today(), "ana").await.is_err());
+
+    assert_eq!(
+        store.balances().await.unwrap(),
+        [
+            ("cash".to_string(), -10_000_000),
+            ("loans_receivable".to_string(), 10_000_000),
+        ]
+    );
+}

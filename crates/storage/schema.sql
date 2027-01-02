@@ -51,3 +51,33 @@ CREATE TABLE IF NOT EXISTS installments (
     interest                BIGINT NOT NULL,
     PRIMARY KEY (loan_id, number)
 );
+CREATE TABLE IF NOT EXISTS journal_entries (
+    id                      BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    loan_id                 BIGINT NOT NULL REFERENCES loans(id),
+    description             TEXT   NOT NULL,
+    posted_at               TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS journal_lines (
+    id                      BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    entry_id                BIGINT NOT NULL REFERENCES journal_entries(id),
+    account                 TEXT   NOT NULL
+                            CHECK (account IN ('cash','loans_receivable','interest_income')),
+    side                    TEXT   NOT NULL CHECK (side IN ('debit','credit')),
+    amount                  BIGINT NOT NULL CHECK (amount > 0)
+);
+
+-- A posted entry is never edited. A mistake is fixed by posting a reversing entry.
+CREATE OR REPLACE FUNCTION journal_is_append_only() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+    RAISE EXCEPTION 'the journal is append-only';
+END $$;
+
+CREATE OR REPLACE TRIGGER journal_entries_append_only
+    BEFORE UPDATE OR DELETE OR TRUNCATE ON journal_entries
+    FOR EACH STATEMENT EXECUTE FUNCTION journal_is_append_only();
+
+CREATE OR REPLACE TRIGGER journal_lines_append_only
+    BEFORE UPDATE OR DELETE OR TRUNCATE ON journal_lines
+    FOR EACH STATEMENT EXECUTE FUNCTION journal_is_append_only();

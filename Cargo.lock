@@ -1463,6 +1463,7 @@ name = "storage"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "ledger_core",
  "loan_core",
  "risk_core",
  "sqlx",

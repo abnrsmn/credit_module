@@ -1,7 +1,7 @@
 use chrono::NaiveDate;
 use loan_core::{Installment, schedule};
 use sqlx::Row;
-
+use crate::ledger::post;
 use crate::{Store, StoreError};
 
 impl Store {
@@ -71,7 +71,8 @@ impl Store {
             .execute(&mut *tx)
             .await?;
         }
-
+        let entry = ledger_core::release(row.get("principal")).map_err(|_| StoreError::BadLoan)?;
+        post(&mut tx, loan_id, &entry).await?;
         // Nothing is saved unless the loan and every installment are.
         tx.commit().await?;
         Ok(loan_id)

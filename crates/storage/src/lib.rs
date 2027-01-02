@@ -2,7 +2,7 @@ use risk_core::{Assessment, Borrower, Decision, LoanRequest, MODEL_VERSION};
 use sqlx::Row;
 use sqlx::postgres::{PgPool, PgPoolOptions};
 mod loans;
-
+mod ledger;
 pub use loan_core::Installment;
 #[derive(Debug)]
 pub enum StoreError {

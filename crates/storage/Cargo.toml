@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 chrono = { version = "0.4.46", default-features = false }
+ledger_core = { version = "0.1.0", path = "../ledger_core" }
 loan_core = { version = "0.1.0", path = "../loan_core" }
 risk_core.workspace = true
 sqlx = { version = "0.9.1", features = ["runtime-tokio", "postgres", "chrono"] }

@@ -8,6 +8,7 @@
 <nav>
   <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Apply</a>
   <a routerLink="/analyst" routerLinkActive="active">Analyst</a>
+  <a routerLink="/accounts" routerLinkActive="active">Accounts</a>
   @if (auth.session()) {
     <button type="button" (click)="signOut()">Sign out</button>
   } @else {

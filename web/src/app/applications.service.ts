@@ -33,6 +33,10 @@ export interface ApplicationRow {
   decided_by: string | null;
   released: boolean;
 }
+export interface TrialBalance {
+  accounts: { account: string; balance: number }[];
+  balanced: boolean;
+}
 @Injectable({ providedIn: 'root' })
 export class ApplicationsService {
   private readonly http = inject(HttpClient);
@@ -61,6 +65,9 @@ export class ApplicationsService {
     return this.http.get<ScheduleRow[]>(`/api/applications/${id}/schedule`, {
       headers: bearer(token),
     });
+  }
+  accounts(token: string) {
+    return this.http.get<TrialBalance>('/api/accounts', { headers: bearer(token) });
   }
 }
 function bearer(token: string) {

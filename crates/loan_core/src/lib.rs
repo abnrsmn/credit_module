@@ -2,7 +2,9 @@
 
 use chrono::{Months, NaiveDate};
 use risk_core::monthly_installment;
+mod payments;
 
+pub use payments::{Applied, PaymentError, allocate};
 #[derive(Debug, Clone, PartialEq)]
 pub struct Installment {
     pub number: u32,

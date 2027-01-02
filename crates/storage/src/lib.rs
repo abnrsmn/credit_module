@@ -32,6 +32,7 @@ pub struct Summary {
     /// None while waiting for an analyst.
     pub outcome: Option<String>,
     pub decided_by: Option<String>,
+    pub released: bool,
 }
 
 #[derive(Clone)]
@@ -159,7 +160,8 @@ impl Store {
     }
     pub async fn list(&self) -> Result<Vec<Summary>, StoreError> {
         let rows = sqlx::query(
-            "SELECT p.id, p.principal, a.grade, a.pd, a.recommendation, d.outcome, d.decided_by
+            "SELECT p.id, p.principal, a.grade, a.pd, a.recommendation, d.outcome, d.decided_by,
+             EXISTS (SELECT 1 FROM loans l WHERE l.application_id = p.id) AS released
              FROM applications p
              JOIN assessments a ON a.application_id = p.id
              LEFT JOIN decisions d ON d.assessment_id = a.id
@@ -176,6 +178,7 @@ impl Store {
                 pd: r.get("pd"),
                 recommendation: r.get("recommendation"),
                 outcome: r.get("outcome"),
+                released: r.get("released"),
                 decided_by: r.get("decided_by"),
             })
             .collect())

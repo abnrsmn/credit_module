@@ -12,7 +12,7 @@ use crate::dto::{ApplicationRow, Created, NewApplication, Outcome, Review};
 
 type ApiError = (StatusCode, String);
 
-fn to_api_error(error: StoreError) -> ApiError {
+pub(crate) fn to_api_error(error: StoreError) -> ApiError {
     let (status, message) = match error {
         StoreError::NotFound => (StatusCode::NOT_FOUND, "no such application"),
         StoreError::NotPendingReview => (StatusCode::CONFLICT, "already decided"),

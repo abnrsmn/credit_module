@@ -133,3 +133,36 @@ async fn closed_when_identity_is_down() {
     let (status, _) = send(&app, "GET", "/applications", Some(TOKEN), None).await;
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
 }
+#[tokio::test]
+async fn approved_loan_is_released_with_a_schedule() {
+    let app = app("t_api_release").await;
+    let pending = Some(application(15000.0));
+    send(&app, "POST", "/applications", None, pending).await;
+    let release = "/applications/1/release";
+    let schedule = "/applications/1/schedule";
+
+    let (status, _) = send(&app, "POST", release, Some(TOKEN), None).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    let (status, _) = send(&app, "GET", schedule, Some(TOKEN), None).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+
+    let review = json!({"outcome": "approve", "reason": "stable employer"});
+    let path = "/applications/1/review";
+    send(&app, "POST", path, Some(TOKEN), Some(review)).await;
+
+    let applicant = Some("applicant-token");
+    let (status, _) = send(&app, "POST", release, applicant, None).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    let (status, body) = send(&app, "POST", release, Some(TOKEN), None).await;
+    assert_eq!(status, StatusCode::CREATED);
+    assert_eq!(body["loan_id"], 1);
+    let (status, _) = send(&app, "POST", release, Some(TOKEN), None).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    let (_, list) = send(&app, "GET", "/applications", Some(TOKEN), None).await;
+    assert_eq!(list[0]["released"], true);
+    let (status, rows) = send(&app, "GET", schedule, Some(TOKEN), None).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(rows.as_array().unwrap().len(), 12);
+    assert_eq!(rows[0]["payment"], 9168.0);
+    assert_eq!(rows[11]["balance"], 0.0);
+}

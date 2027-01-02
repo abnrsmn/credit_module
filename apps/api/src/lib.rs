@@ -1,6 +1,7 @@
 mod auth;
 mod dto;
 mod handlers;
+mod loans;
 
 use axum::{
     Router,
@@ -24,5 +25,7 @@ pub fn router(state: AppState) -> Router {
             get(handlers::list_applications).post(handlers::create_application),
         )
         .route("/applications/{id}/review", post(handlers::review))
+        .route("/applications/{id}/release", post(loans::release))
+        .route("/applications/{id}/schedule", get(loans::schedule))
         .with_state(state)
 }

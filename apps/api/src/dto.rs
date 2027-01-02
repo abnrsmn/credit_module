@@ -74,6 +74,7 @@ pub struct ApplicationRow {
     recommendation: String,
     outcome: Option<String>,
     decided_by: Option<String>,
+    released: bool,
 }
 
 impl From<Summary> for ApplicationRow {
@@ -86,6 +87,7 @@ impl From<Summary> for ApplicationRow {
             recommendation: s.recommendation,
             outcome: s.outcome,
             decided_by: s.decided_by,
+            released: s.released,
         }
     }
 }

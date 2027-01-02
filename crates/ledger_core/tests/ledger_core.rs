@@ -32,6 +32,8 @@ fn bad_entries_cannot_be_built() {
 }
 
 #[test]
-fn zero_interest_payment_has_two_lines() {
+fn a_zero_part_gets_no_line() {
     assert_eq!(repayment(33, 0).unwrap().lines().len(), 2);
+    assert_eq!(repayment(0, 150).unwrap().lines().len(), 2);
+    assert_eq!(repayment(0, 0), Err(LedgerError::TooFewLines));
 }

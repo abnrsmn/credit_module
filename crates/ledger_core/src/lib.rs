@@ -105,11 +105,11 @@ pub fn repayment(principal: i64, interest: i64) -> Result<Entry, LedgerError> {
     let total = principal
         .checked_add(interest)
         .ok_or(LedgerError::Overflow)?;
-    let mut lines = vec![
-        debit(Account::Cash, total),
-        credit(Account::LoansReceivable, principal),
-    ];
-    // A loan at 0% has no interest line.
+    let mut lines = vec![debit(Account::Cash, total)];
+    // A payment can be all interest or all principal, and a line cannot be zero.
+    if principal != 0 {
+        lines.push(credit(Account::LoansReceivable, principal));
+    }
     if interest != 0 {
         lines.push(credit(Account::InterestIncome, interest));
     }
